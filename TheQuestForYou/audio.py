@@ -6,6 +6,7 @@ import os
 
 import pygame
 
+import paths
 import settings
 
 
@@ -125,7 +126,7 @@ class AudioManager:
         fn = settings.MUSIC_MAP.get(stage)
         if not fn:
             return None
-        return os.path.join(settings.MUSIC_DIR, fn)
+        return paths.resource_path(os.path.join(settings.MUSIC_DIR, fn))
 
     def play_music(self, stage, fade_ms=settings.MUSIC_FADE_MS):
         """Smoothly transition to the music for `stage`. `None` = silence (menu)."""
@@ -196,7 +197,7 @@ class AudioManager:
         """Return dict stage->bool confirming each provided track exists and loads."""
         results = {}
         for stage, fn in settings.MUSIC_MAP.items():
-            path = os.path.join(settings.MUSIC_DIR, fn)
+            path = paths.resource_path(os.path.join(settings.MUSIC_DIR, fn))
             ok = os.path.exists(path)
             if ok and self.enabled:
                 try:

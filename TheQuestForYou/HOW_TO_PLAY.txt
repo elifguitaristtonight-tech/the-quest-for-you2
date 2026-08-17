@@ -1,0 +1,22 @@
+HOW TO PLAY  —  THE QUEST FOR YOU
+=================================
+
+1. Unzip this folder anywhere on your computer.
+2. Double-click  TheQuestForYou.exe
+3. That's it — no installation, no Python, no terminal needed.
+
+Windows may show a blue "Windows protected your PC" SmartScreen notice the first
+time (because the app is not code-signed). Click "More info" -> "Run anyway".
+
+CONTROLS
+--------
+  Move        A / D   or   Left / Right Arrow
+  Jump        Space
+  Run         Shift
+  Attack / Interact   E
+  Pause       Esc
+  Menus       Arrows / W-S,  Enter to select
+
+The game saves your progress automatically to  save/save.json  next to the .exe.
+
+Enjoy the quest.  <3

@@ -6,6 +6,7 @@ import random
 
 import pygame
 
+import paths
 import settings
 
 SOLID_CHARS = set("XGBPD")
@@ -53,7 +54,7 @@ class MovingPlatform:
 
 class Level:
     def __init__(self, stage):
-        path = os.path.join(settings.LEVELS_DIR, f"{stage}.json")
+        path = paths.resource_path(os.path.join(settings.LEVELS_DIR, f"{stage}.json"))
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
         self.name = data.get("name", stage)
