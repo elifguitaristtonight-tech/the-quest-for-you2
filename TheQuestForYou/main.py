@@ -6,12 +6,45 @@ Packaging self-test: python main.py --selftest   (used by the build pipeline)
 import os
 import sys
 
-import pygame
+# Hide pygame's import banner. In a windowed (console=False) frozen build,
+# sys.stdout is None, and pygame printing its banner to None would crash on
+# import. This must be set BEFORE pygame is imported.
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
-import settings
+
+class _NullStream:
+    """Swallows writes so print() never crashes when there is no console."""
+
+    def write(self, *_a, **_k):
+        return 0
+
+    def flush(self):
+        pass
+
+
+def _ensure_std_streams(selftest):
+    """Windowed frozen builds set sys.stdout/err to None -> any print() raises.
+    Make the streams safe. For the self-test, redirect to a report file so the
+    build pipeline can read the actual results/tracebacks."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    if selftest:
+        try:
+            import paths
+            f = open(paths.writable_path("selftest_report.txt"), "w",
+                     encoding="utf-8", buffering=1)
+            sys.stdout = f
+            sys.stderr = f
+            return
+        except OSError:
+            pass
+    sys.stdout = _NullStream()
+    sys.stderr = _NullStream()
 
 
 def _init_display(headless=False):
+    import pygame
+    import settings
     if headless:
         os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
         os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -33,11 +66,25 @@ def _init_display(headless=False):
 
 def main():
     selftest = "--selftest" in sys.argv[1:]
+    _ensure_std_streams(selftest)
+
+    import pygame
+    import settings
     screen = _init_display(headless=selftest)
 
     if selftest:
-        from selftest import run_selftest
-        ok = run_selftest(screen)
+        ok = False
+        try:
+            from selftest import run_selftest
+            ok = run_selftest(screen)
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            ok = False
+        try:
+            sys.stdout.flush()
+        except Exception:
+            pass
         pygame.quit()
         sys.exit(0 if ok else 1)
 

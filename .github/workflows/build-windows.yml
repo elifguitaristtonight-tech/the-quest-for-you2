@@ -45,8 +45,17 @@ jobs:
           SDL_VIDEODRIVER: dummy
           SDL_AUDIODRIVER: dummy
         run: |
-          .\dist\TheQuestForYou.exe --selftest
-          if ($LASTEXITCODE -ne 0) { throw "Self-test failed with code $LASTEXITCODE" }
+          & .\dist\TheQuestForYou.exe --selftest
+          $code = $LASTEXITCODE
+          Write-Host "==================== selftest_report.txt ===================="
+          if (Test-Path .\dist\selftest_report.txt) {
+            Get-Content .\dist\selftest_report.txt
+          } else {
+            Write-Host "(no report file was produced)"
+          }
+          Write-Host "============================================================="
+          Write-Host "Self-test exit code: $code"
+          if ($code -ne 0) { throw "Self-test failed with code $code" }
 
       - name: Assemble the portable folder
         run: |
